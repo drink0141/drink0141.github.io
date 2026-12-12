@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.drink0141.twa",
+        "sha256_cert_fingerprints": ["08:C4:65:3B:20:8E:CC:AF:25:E0:5E:FA:D0:88:E1:10:04:25:F3:CC:A6:C9:B1:EC:83:A8:6A:A9:34:4D:51:55"]
+      }
+    }]
