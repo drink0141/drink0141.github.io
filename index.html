@@ -128,6 +128,7 @@ label.f{display:block;margin:14px 0 6px;font-size:13px}
   <p class="hint" id="hint">表紙をタップするとリンクが開きます。左右にスワイプでページ移動できます。</p>
   <button id="delP" type="button" class="linkbtn" hidden>このページを削除</button>
   <div><button id="bkBtn" type="button" class="linkbtn">データのバックアップ・復元</button></div>
+  <div><button id="privBtn" type="button" class="linkbtn" hidden></button></div>
 </div>
 
 <dialog id="ed" aria-labelledby="edt">
@@ -258,7 +259,7 @@ function render() {
       const im = document.createElement("img");
       im.src = d.img; im.alt = ""; im.draggable = false;
       a.appendChild(im);
-      if (d.url) { a.href = d.url; a.target = "_blank"; a.rel = "noopener noreferrer"; }
+      if (d.url) setLink(a, d.url);
     } else {
       a.innerHTML = '<span class="plus" aria-hidden="true">＋</span>';
     }
@@ -423,6 +424,29 @@ $("bkIn").addEventListener("click", () => {
     bk.close(); go(0);
   } catch (e) { bkMsg.textContent = "読み込めませんでした。書き出した文字列をそのまま貼り付けてください。"; }
 });
+const isAndroid = /Android/i.test(navigator.userAgent);
+let opts = {};
+try { opts = JSON.parse(localStorage.getItem("mangaShelf:opts") || "{}") || {}; } catch (e) {}
+const privOn = () => isAndroid && opts.priv !== false;
+function ffUrl(u) {
+  const m = /^(https?):(.*)$/i.exec(u);
+  return "intent:" + m[2] + "#Intent;scheme=" + m[1].toLowerCase() +
+    ";package=org.mozilla.firefox;B.private_browsing_mode=true;S.browser_fallback_url=" + encodeURIComponent(u) + ";end";
+}
+function setLink(a, u) {
+  if (privOn()) a.href = ffUrl(u);
+  else { a.href = u; a.target = "_blank"; a.rel = "noopener noreferrer"; }
+}
+function showPriv() {
+  $("privBtn").hidden = !isAndroid;
+  $("privBtn").textContent = privOn() ? "リンクの開き方：Firefoxのプライベートタブ" : "リンクの開き方：通常のブラウザ";
+}
+$("privBtn").addEventListener("click", () => {
+  opts.priv = opts.priv === false;
+  try { localStorage.setItem("mangaShelf:opts", JSON.stringify(opts)); } catch (e) {}
+  showPriv(); render();
+});
+showPriv();
 go(0);
 if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
